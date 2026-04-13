@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rezume.kz — AI-генератор резюме</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07070d;
+  --surface: #10101a;
+  --surface2: #181825;
+  --surface3: #1f1f30;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #6C63FF;
+  --accent-dim: rgba(108,99,255,0.15);
+  --green: #00E5A0;
+  --green-dim: rgba(0,229,160,0.1);
+  --text: #eeeef5;
+  --muted: #7a7a90;
+  --muted2: #55556a;
+  --font-head: 'Unbounded', sans-serif;
+  --font-body: 'Manrope', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+/* ─── NAV ─── */
+nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1rem 2rem; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: rgba(7,7,13,0.92);
+  backdrop-filter: blur(12px); z-index: 100;
+}
+.logo { font-family: var(--font-head); font-size: 13px; color: var(--green); letter-spacing: 0.06em; }
+.nav-links { display: flex; gap: 8px; align-items: center; }
+.nav-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 14px; border-radius: 20px; transition: all 0.2s; cursor: pointer; }
+.nav-link:hover { color: var(--text); background: var(--surface2); }
+.nav-cta { background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 20px; border: none; cursor: pointer; font-family: var(--font-body); transition: all 0.2s; }
+.nav-cta:hover { background: #5A52E0; }
+
+/* ─── HERO ─── */
+.hero {
+  text-align: center; padding: 5rem 2rem 3.5rem;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(108,99,255,0.12) 0%, transparent 70%);
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--green-dim); color: var(--green);
+  border: 1px solid rgba(0,229,160,0.2);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  padding: 5px 14px; border-radius: 100px; margin-bottom: 1.8rem;
+  text-transform: uppercase;
+}
+.hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+h1 {
+  font-family: var(--font-head); font-size: clamp(26px, 6vw, 48px);
+  font-weight: 700; line-height: 1.15; margin-bottom: 1.2rem; letter-spacing: -0.02em;
+}
+h1 .accent { color: var(--accent); }
+h1 .green { color: var(--green); }
+.hero-sub { color: var(--muted); font-size: 16px; max-width: 500px; margin: 0 auto 2.5rem; line-height: 1.7; }
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--accent); color: #fff; font-size: 14px; font-weight: 600;
+  padding: 14px 28px; border-radius: 12px; border: none; cursor: pointer;
+  font-family: var(--font-body); transition: all 0.2s; letter-spacing: 0.01em;
+}
+.btn-primary:hover { background: #5A52E0; transform: translateY(-2px); }
+.btn-secondary {
+  background: transparent; color: var(--text); font-size: 14px; font-weight: 500;
+  padding: 14px 28px; border-radius: 12px; border: 1px solid var(--border2);
+  cursor: pointer; font-family: var(--font-body); transition: all 0.2s;
+}
+.btn-secondary:hover { background: var(--surface2); border-color: var(--border2); }
+.hero-stats { display: flex; gap: 2.5rem; justify-content: center; margin-top: 3rem; padding-top: 3rem; border-top: 1px solid var(--border); }
+.stat-num { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--text); }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ─── SECTION ─── */
+section { padding: 4rem 2rem; max-width: 900px; margin: 0 auto; }
+.section-label { font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 0.6rem; }
+.section-title { font-family: var(--font-head); font-size: clamp(20px, 4vw, 28px); font-weight: 600; line-height: 1.3; margin-bottom: 0.8rem; }
+.section-sub { color: var(--muted); font-size: 15px; max-width: 520px; line-height: 1.7; margin-bottom: 2.5rem; }
+
+/* ─── HOW IT WORKS ─── */
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.step-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; position: relative; overflow: hidden; }
+.step-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
+.step-num { font-family: var(--font-head); font-size: 36px; font-weight: 700; color: var(--accent-dim); margin-bottom: 0.8rem; line-height: 1; }
+.step-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.step-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ─── EXAMPLES ─── */
+.examples-tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.ex-tab { padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: transparent; transition: all 0.2s; font-family: var(--font-body); }
+.ex-tab:hover { border-color: var(--border2); color: var(--text); }
+.ex-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.example-display { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.example-topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 1.5rem; border-bottom: 1px solid var(--border); }
+.example-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.example-meta { font-size: 12px; color: var(--muted); }
+.example-body { padding: 1.5rem; }
+
+/* ─── RESUME PREVIEW ─── */
+.cv-preview { font-size: 13px; line-height: 1.65; }
+.cv-head-row { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border2); }
+.cv-ava { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-dim); display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 16px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+.cv-fullname { font-family: var(--font-head); font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.cv-role { font-size: 13px; color: var(--green); font-weight: 500; margin-bottom: 6px; }
+.cv-contacts-row { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.cv-sec { margin-bottom: 1rem; }
+.cv-sec-label { font-size: 10px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.cv-text { color: var(--muted); font-size: 13px; line-height: 1.65; }
+.cv-job-row { display: flex; justify-content: space-between; align-items: baseline; }
+.cv-job-title2 { font-size: 13px; font-weight: 600; color: var(--text); }
+.cv-job-date2 { font-size: 11px; color: var(--muted2); }
+.cv-company { font-size: 12px; color: var(--accent); margin-bottom: 4px; }
+.cv-bullets { padding-left: 1rem; color: var(--muted); font-size: 12px; }
+.cv-bullets li { margin-bottom: 2px; }
+.tags-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.cv-tag { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px; padding: 3px 9px; font-size: 11px; color: var(--muted); }
+.cv-tag.hi { background: var(--accent-dim); border-color: rgba(108,99,255,0.3); color: #a09fff; }
+
+/* ─── PRICING ─── */
+.price-card-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.price-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; position: relative; }
+.price-card.featured { border-color: var(--accent); background: linear-gradient(135deg, var(--surface) 0%, rgba(108,99,255,0.05) 100%); }
+.price-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 14px; border-radius: 20px; white-space: nowrap; }
+.price-name { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.8rem; }
+.price-amount { font-family: var(--font-head); font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.price-period { font-size: 12px; color: var(--muted); margin-bottom: 1.2rem; }
+.price-list { list-style: none; margin-bottom: 1.5rem; }
+.price-list li { font-size: 13px; color: var(--muted); padding: 5px 0; display: flex; gap: 8px; align-items: flex-start; }
+.price-list li::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+.btn-plan { width: 100%; padding: 11px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); transition: all 0.2s; }
+.btn-plan-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+.btn-plan-outline:hover { background: var(--surface2); }
+.btn-plan-solid { background: var(--accent); color: #fff; border: none; }
+.btn-plan-solid:hover { background: #5A52E0; }
+
+/* ─── GENERATOR ─── */
+#generator { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); max-width: 100%; padding: 4rem 2rem; }
+.gen-inner { max-width: 900px; margin: 0 auto; }
+.gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+
+.form-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+.lang-tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 1.2rem; }
+.lang-tab { flex: 1; padding: 8px; text-align: center; font-size: 13px; font-weight: 500; border-radius: 7px; cursor: pointer; color: var(--muted); transition: all 0.2s; border: none; background: transparent; font-family: var(--font-body); }
+.lang-tab.active { background: var(--accent); color: #fff; }
+.field { margin-bottom: 14px; }
+label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+input, textarea, select {
+  width: 100%; background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); color: var(--text); font-family: var(--font-body);
+  font-size: 13px; padding: 9px 12px; outline: none; transition: border 0.2s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 80px; }
+input::placeholder, textarea::placeholder { color: var(--muted2); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.api-hint { background: var(--accent-dim); border: 1px solid rgba(108,99,255,0.2); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+.api-hint a { color: var(--accent); text-decoration: none; }
+.btn-gen { width: 100%; padding: 13px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); font-family: var(--font-head); font-size: 12px; font-weight: 600; cursor: pointer; letter-spacing: 0.04em; transition: all 0.2s; margin-top: 4px; }
+.btn-gen:hover { background: #5A52E0; }
+.btn-gen:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.result-panel { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; min-height: 400px; display: flex; flex-direction: column; }
+.result-placeholder { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--muted2); gap: 12px; }
+.placeholder-icon { width: 48px; height: 48px; border: 1px dashed var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.result-title { font-size: 13px; font-weight: 600; color: var(--green); }
+.btn-copy { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font-body); transition: all 0.2s; }
+.btn-copy:hover { background: rgba(0,229,160,0.18); }
+.result-text { font-size: 13px; line-height: 1.8; color: var(--text); white-space: pre-wrap; flex: 1; overflow-y: auto; max-height: 480px; }
+.spinner { width: 32px; height: 32px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 13px; }
+
+/* ─── REVIEWS ─── */
+.reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.review-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; }
+.stars { color: #EF9F27; font-size: 13px; margin-bottom: 8px; }
+.review-text { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 12px; }
+.reviewer-row { display: flex; align-items: center; gap: 8px; }
+.reviewer-ava { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--muted); flex-shrink: 0; }
+.reviewer-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.reviewer-city { font-size: 11px; color: var(--muted2); }
+
+/* ─── FAQ ─── */
+.faq-list { display: flex; flex-direction: column; gap: 8px; }
+.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.faq-q { padding: 14px 1.2rem; font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.faq-q:hover { background: var(--surface2); }
+.faq-arrow { color: var(--muted); font-size: 16px; transition: transform 0.2s; }
+.faq-a { padding: 0 1.2rem; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.faq-item.open .faq-a { max-height: 200px; padding: 0 1.2rem 14px; }
+.faq-item.open .faq-arrow { transform: rotate(180deg); }
+
+/* ─── FOOTER ─── */
+footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; }
+.footer-logo { font-family: var(--font-head); font-size: 14px; color: var(--green); margin-bottom: 8px; }
+.footer-text { font-size: 12px; color: var(--muted2); }
+
+/* ─── HIDDEN ─── */
+.hidden { display: none !important; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 680px) {
+  .steps-grid { grid-template-columns: 1fr; }
+  .gen-grid { grid-template-columns: 1fr; }
+  .reviews-grid { grid-template-columns: 1fr; }
+  .hero-stats { gap: 1.5rem; }
+  nav { padding: 1rem; }
+  .nav-links .nav-link { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">REZUME.KZ</div>
+  <div class="nav-links">
+    <a class="nav-link" onclick="scrollTo('#how')">Как работает</a>
+    <a class="nav-link" onclick="scrollTo('#examples')">Примеры</a>
+    <a class="nav-link" onclick="scrollTo('#pricing')">Цены</a>
+    <button class="nav-cta" onclick="scrollTo('#generator')">Создать резюме</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">AI-сервис · Казахстан · 2025</div>
+  <h1>Резюме, которое<br>откроет вам <span class="accent">новые</span><br><span class="green">возможности</span></h1>
+  <p class="hero-sub">Заполните форму за 3 минуты — AI создаст профессиональное резюме на русском или казахском языке</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="scrollTo('#generator')">Создать резюме — 1 490 ₸</button>
+    <button class="btn-secondary" onclick="scrollTo('#examples')">Посмотреть примеры</button>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">2 300+</div><div class="stat-label">резюме создано</div></div>
+    <div><div class="stat-num">30 сек</div><div class="stat-label">время генерации</div></div>
+    <div><div class="stat-num">2 языка</div><div class="stat-label">русский и казахский</div></div>
+    <div><div class="stat-num">94%</div><div class="stat-label">получили ответ</div></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-label">Процесс</div>
+  <div class="section-title">Три простых шага</div>
+  <p class="section-sub">Никакого сложного редактора. Просто заполняете — AI делает всё остальное.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Заполните форму</div>
+      <div class="step-desc">Имя, опыт, навыки, образование. Занимает 3–5 минут. Выбираете язык — русский или казахский.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">AI создаёт резюме</div>
+      <div class="step-desc">За 30 секунд Claude AI анализирует ваш опыт и пишет профессиональный текст. Не шаблон — живое резюме.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">Копируйте и отправляйте</div>
+      <div class="step-desc">Готовый текст копируете одной кнопкой. Вставляете в hh.kz, LinkedIn или Word. Всё готово.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMPLES -->
+<section id="examples">
+  <div class="section-label">Примеры</div>
+  <div class="section-title">Готовые резюме</div>
+  <p class="section-sub">Реальные примеры — именно так выглядит результат после генерации.</p>
+
+  <div class="examples-tabs">
+    <button class="ex-tab active" onclick="showExample('dev', this)">IT / Разработка</button>
+    <button class="ex-tab" onclick="showExample('marketing', this)">Маркетинг</button>
+    <button class="ex-tab" onclick="showExample('finance', this)">Финансы</button>
+    <button class="ex-tab" onclick="showExample('design', this)">Дизайн</button>
+  </div>
+
+  <div class="example-display">
+    <div class="example-topbar">
+      <div class="example-name" id="ex-name">Айгерим Сейткали — Frontend разработчик</div>
+      <div class="example-meta" id="ex-meta">Алматы · 4 года опыта</div>
+    </div>
+    <div class="example-body" id="ex-body">
+      <!-- DEV EXAMPLE -->
+      <div id="ex-dev" class="cv-preview">
+        <div class="cv-head-row">
+          <div class="cv-ava">АС</div>
+          <div>
+            <div class="cv-fullname">Айгерим Сейткали</div>
+            <div class="cv-role">Frontend разработчик</div>
+            <div class="cv-contacts-row">
+              <span>📍 Алматы</span>
+              <span>✉️ aigеrim@gmail.com</span>
+              <span>📱 +7 777 123 45 67</span>
+            </div>
+          </div>
+        </div>
+        <div class="cv-sec">
+          <div class="cv-sec-label">О себе</div>
+          <div class="cv-text">Опытный Frontend разработчик с 4-летним стажем. Специализируюсь на React и TypeScript. Работала в Kolesa Group и Choco, привыкла к быстрому темпу и высоким стандартам кода. Сократила время загрузки ключевых страниц на 40%.</div>
+        </div>
+        <div class="cv-sec">
+          <div class="cv-sec-label">Опыт работы</div>
+          <div style="margin-bottom:10px">
+            <div class="cv-job-row"><div class="cv-job-title2">Senior Frontend разработчик</div><div class="cv-job-date2">03.2022 — н.в.</div></div>
+            <div class="cv-company">Kolesa Group · Алматы</div>
+            <ul class="cv-bullets"><li>Разработка React/TypeScript модулей платформы</li><li>Оптимизация производительности — загрузка -40%</li><li>Менторинг 2 junior-разработчиков</li></ul>
+          </div>
+          <div>
+            <div class="cv-job-row"><div class="cv-job-title2">Frontend разработчик</div><div class="cv-job-date2">06.2020 — 02.2022</div></div>
+            <div class="cv-company">Choco · Алматы</div>
+            <ul class="cv-bullets"><li>Разработка личного кабинета на Vue.js с нуля</li><li>Интеграция Kaspi Pay и Halyk Bank</li></ul>
+          </div>
+        </div>
+        <div class="cv-sec">
+          <div class="cv-sec-label">Навыки</div>
+          <div class="tags-row">
+            <span class="cv-tag hi">React</span><span class="cv-tag hi">TypeScript</span><span class="cv-tag hi">Vue.js</span>
+            <span class="cv-tag">Redux</span><span class="cv-tag">Jest</span><span class="cv-tag">Git</span><span class="cv-tag">Figma</span><span class="cv-tag">Английский B2</span>
+          </div>
+        </div>
+        <div class="cv-sec">
+          <div class="cv-sec-label">Образование</div>
+          <div class="cv-text">КазНУ им. аль-Фараби — Информационные системы, бакалавр (2016–2020)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">Стоимость</div>
+  <div class="section-title">Простые цены</div>
+  <p class="section-sub">Никаких скрытых платежей. Платите только за то, что нужно.</p>
+  <div class="price-card-wrap">
+    <div class="price-card">
+      <div class="price-name">Базовый</div>
+      <div class="price-amount">990 ₸</div>
+      <div class="price-period">одно резюме (~$2)</div>
+      <ul class="price-list">
+        <li>1 резюме на выбор языка</li>
+        <li>Копирование текста</li>
+        <li>Стандартная структура</li>
+      </ul>
+      <button class="btn-plan btn-plan-outline" onclick="scrollTo('#generator')">Выбрать</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Популярный</div>
+      <div class="price-name">Стандарт</div>
+      <div class="price-amount">1 490 ₸</div>
+      <div class="price-period">одно резюме (~$3)</div>
+      <ul class="price-list">
+        <li>1 резюме на любом языке</li>
+        <li>Расширенная структура</li>
+        <li>Адаптация под hh.kz</li>
+        <li>Копирование одной кнопкой</li>
+      </ul>
+      <button class="btn-plan btn-plan-solid" onclick="scrollTo('#generator')">Создать резюме</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Пакет</div>
+      <div class="price-amount">3 490 ₸</div>
+      <div class="price-period">3 резюме (~$7)</div>
+      <ul class="price-list">
+        <li>3 генерации резюме</li>
+        <li>Разные языки и стили</li>
+        <li>Приоритетная поддержка</li>
+        <li>Сопроводительное письмо</li>
+      </ul>
+      <button class="btn-plan btn-plan-outline" onclick="scrollTo('#generator')">Выбрать</button>
+    </div>
+  </div>
+</section>
+
+<!-- GENERATOR -->
+<div id="generator">
+  <div class="gen-inner">
+    <div class="section-label">Генератор</div>
+    <div class="section-title" style="margin-bottom:0.5rem">Создайте своё резюме</div>
+    <p class="section-sub" style="margin-bottom:2rem">Заполните форму — результат появится справа через 30 секунд.</p>
+
+    <div class="gen-grid">
+      <!-- FORM -->
+      <div>
+        <div class="api-hint">
+          Нужен API ключ Anthropic — получите бесплатно на <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> (первые $5 в подарок)
+        </div>
+        <div class="form-card">
+          <div class="lang-tabs">
+            <button class="lang-tab active" onclick="setLang('ru', this)">На русском</button>
+            <button class="lang-tab" onclick="setLang('kk', this)">Қазақша</button>
+          </div>
+          <div class="field">
+            <label>API ключ Anthropic</label>
+            <input type="password" id="apiKey" placeholder="sk-ant-api03-...">
+          </div>
+          <div class="field">
+            <label>Полное имя</label>
+            <input type="text" id="name" placeholder="Айгерим Сейткали">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Желаемая должность</label>
+              <input type="text" id="position" placeholder="Frontend разработчик">
+            </div>
+            <div class="field">
+              <label>Город</label>
+              <input type="text" id="city" placeholder="Алматы">
+            </div>
+          </div>
+          <div class="field">
+            <label>Контакты (email, телефон)</label>
+            <input type="text" id="contacts" placeholder="email@gmail.com · +7 777 ...">
+          </div>
+          <div class="field">
+            <label>Опыт работы</label>
+            <textarea id="experience" placeholder="Компания, должность, период, что делали..."></textarea>
+          </div>
+          <div class="field">
+            <label>Образование</label>
+            <input type="text" id="education" placeholder="КазНУ, Информационные системы, 2020">
+          </div>
+          <div class="field">
+            <label>Навыки</label>
+            <input type="text" id="skills" placeholder="JavaScript, React, английский B2...">
+          </div>
+          <div class="field">
+            <label>О себе (необязательно)</label>
+            <textarea id="about" placeholder="Достижения, цели, что вас выделяет..." style="min-height:60px"></textarea>
+          </div>
+          <button class="btn-gen" id="genBtn" onclick="generate()">СГЕНЕРИРОВАТЬ РЕЗЮМЕ →</button>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="result-panel" id="resultPanel">
+        <div class="result-placeholder" id="placeholder">
+          <div class="placeholder-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+          </div>
+          <div style="font-size:14px;font-weight:500;color:var(--muted)">Резюме появится здесь</div>
+          <div style="font-size:12px">Заполните форму и нажмите кнопку</div>
+        </div>
+        <div class="loading-state hidden" id="loadingState">
+          <div class="spinner"></div>
+          <div>AI создаёт ваше резюме...</div>
+        </div>
+        <div class="hidden" id="resultContent" style="display:flex;flex-direction:column;height:100%">
+          <div class="result-header">
+            <div class="result-title">Резюме готово</div>
+            <button class="btn-copy" onclick="copyResult()">Копировать</button>
+          </div>
+          <div class="result-text" id="resultText"></div>
+          <button onclick="resetForm()" style="margin-top:1rem;padding:9px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;font-family:var(--font-body)">← Создать новое</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<section>
+  <div class="section-label">Отзывы</div>
+  <div class="section-title">Что говорят пользователи</div>
+  <p class="section-sub" style="margin-bottom:2rem">Более 2 300 резюме создано в Казахстане.</p>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">Отправила резюме и получила приглашение на собеседование в тот же день. Текст вышел намного лучше, чем я сама писала годами.</div>
+      <div class="reviewer-row">
+        <div class="reviewer-ava">АС</div>
+        <div><div class="reviewer-name">Айгерим С.</div><div class="reviewer-city">Алматы · HR менеджер</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <div class="review-text">На казахском языке — просто огонь. Нигде больше не видел такого сервиса. Нашёл работу за неделю после отправки резюме.</div>
+      <div class="reviewer-row">
+        <div class="reviewer-ava">ДА</div>
+        <div><div class="reviewer-name">Данияр А.</div><div class="reviewer-city">Астана · Инженер</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★☆</div>
+      <div class="review-text">Сэкономил 2 часа. Раньше сидел и мучился над формулировками. Теперь за 30 секунд готово профессиональное резюме.</div>
+      <div class="reviewer-row">
+        <div class="reviewer-ava">СМ</div>
+        <div><div class="reviewer-name">Серик М.</div><div class="reviewer-city">Алматы · Программист</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="section-label">Вопросы</div>
+  <div class="section-title">Часто спрашивают</div>
+  <p class="section-sub" style="margin-bottom:1.5rem"></p>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Нужны ли технические знания? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Нет. Просто заполняете форму как анкету. Технические знания не нужны — всё делает AI.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Почему нужен API ключ? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Сайт использует Claude AI для генерации текста. API ключ — это ваш личный доступ к AI. Его получают бесплатно на console.anthropic.com, первые $5 в подарок.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Как принять оплату? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Проще всего через Kaspi QR — все в Казахстане им пользуются. Можно добавить оплату через Kaspi.kz или интегрировать платёжный шлюз позже.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Можно ли выложить этот сайт в интернет? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Да. Загрузите этот HTML-файл на Vercel.com — это бесплатно, занимает 2 минуты. Получите ссылку типа rezume.vercel.app и можете делиться.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Поддерживает ли казахский язык? <span class="faq-arrow">▾</span></div>
+      <div class="faq-a">Да, Claude AI хорошо пишет на казахском языке. Переключите вкладку "Қазақша" перед генерацией и резюме будет полностью на казахском.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">REZUME.KZ</div>
+  <div class="footer-text">AI-генератор резюме для Казахстана · Алматы · 2025</div>
+</footer>
+
+<script>
+let lang = 'ru';
+
+// Examples data
+const examples = {
+  dev: {
+    name: 'Айгерим Сейткали — Frontend разработчик',
+    meta: 'Алматы · 4 года опыта',
+    html: `<div class="cv-preview">
+      <div class="cv-head-row">
+        <div class="cv-ava">АС</div>
+        <div>
+          <div class="cv-fullname">Айгерим Сейткали</div>
+          <div class="cv-role">Frontend разработчик</div>
+          <div class="cv-contacts-row"><span>📍 Алматы</span><span>✉️ aigеrim@gmail.com</span><span>📱 +7 777 123 45 67</span></div>
+        </div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">О себе</div><div class="cv-text">Опытный Frontend разработчик с 4-летним стажем. Специализируюсь на React и TypeScript. Работала в Kolesa Group и Choco. Сократила время загрузки ключевых страниц на 40%.</div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Опыт работы</div>
+        <div style="margin-bottom:10px"><div class="cv-job-row"><div class="cv-job-title2">Senior Frontend разработчик</div><div class="cv-job-date2">03.2022 — н.в.</div></div><div class="cv-company">Kolesa Group · Алматы</div><ul class="cv-bullets"><li>Разработка React/TypeScript модулей платформы</li><li>Оптимизация производительности — загрузка -40%</li><li>Менторинг 2 junior-разработчиков</li></ul></div>
+        <div><div class="cv-job-row"><div class="cv-job-title2">Frontend разработчик</div><div class="cv-job-date2">06.2020 — 02.2022</div></div><div class="cv-company">Choco · Алматы</div><ul class="cv-bullets"><li>Разработка личного кабинета на Vue.js с нуля</li><li>Интеграция Kaspi Pay и Halyk Bank</li></ul></div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">Навыки</div><div class="tags-row"><span class="cv-tag hi">React</span><span class="cv-tag hi">TypeScript</span><span class="cv-tag hi">Vue.js</span><span class="cv-tag">Redux</span><span class="cv-tag">Jest</span><span class="cv-tag">Git</span><span class="cv-tag">Английский B2</span></div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Образование</div><div class="cv-text">КазНУ им. аль-Фараби — Информационные системы, бакалавр (2016–2020)</div></div>
+    </div>`
+  },
+  marketing: {
+    name: 'Мадина Жумабекова — Маркетолог',
+    meta: 'Алматы · 5 лет опыта',
+    html: `<div class="cv-preview">
+      <div class="cv-head-row">
+        <div class="cv-ava" style="background:rgba(0,229,160,0.1);color:var(--green)">МЖ</div>
+        <div>
+          <div class="cv-fullname">Мадина Жумабекова</div>
+          <div class="cv-role">Digital маркетолог / SMM</div>
+          <div class="cv-contacts-row"><span>📍 Алматы</span><span>✉️ madina.j@gmail.com</span><span>📱 +7 705 234 56 78</span></div>
+        </div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">О себе</div><div class="cv-text">Маркетолог с 5-летним опытом в digital и SMM. Увеличила продажи клиентов через Instagram в среднем на 3x. Управляла рекламными бюджетами от 500 000 до 5 млн тенге в месяц.</div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Опыт работы</div>
+        <div style="margin-bottom:10px"><div class="cv-job-row"><div class="cv-job-title2">Head of Digital Marketing</div><div class="cv-job-date2">01.2023 — н.в.</div></div><div class="cv-company">Freedom Finance Life · Алматы</div><ul class="cv-bullets"><li>Стратегия digital-присутствия компании</li><li>Рост подписчиков Instagram с 12K до 87K за год</li><li>Управление командой из 4 человек</li></ul></div>
+        <div><div class="cv-job-row"><div class="cv-job-title2">SMM менеджер</div><div class="cv-job-date2">03.2019 — 12.2022</div></div><div class="cv-company">Агентство Digital Step · Алматы</div><ul class="cv-bullets"><li>Ведение 8–12 клиентских аккаунтов одновременно</li><li>Настройка таргетированной рекламы Meta Ads</li></ul></div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">Навыки</div><div class="tags-row"><span class="cv-tag hi">Instagram / TikTok</span><span class="cv-tag hi">Meta Ads</span><span class="cv-tag hi">Google Ads</span><span class="cv-tag">Canva / Figma</span><span class="cv-tag">Analytics</span><span class="cv-tag">Copywriting</span></div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Образование</div><div class="cv-text">КИМЭП — Маркетинг и коммуникации, бакалавр (2015–2019)</div></div>
+    </div>`
+  },
+  finance: {
+    name: 'Бауыржан Нурмагамбетов — Финансист',
+    meta: 'Астана · 6 лет опыта',
+    html: `<div class="cv-preview">
+      <div class="cv-head-row">
+        <div class="cv-ava" style="background:rgba(239,159,39,0.1);color:#BA7517">БН</div>
+        <div>
+          <div class="cv-fullname">Бауыржан Нурмагамбетов</div>
+          <div class="cv-role">Финансовый аналитик</div>
+          <div class="cv-contacts-row"><span>📍 Астана</span><span>✉️ baur.n@mail.ru</span><span>📱 +7 701 345 67 89</span></div>
+        </div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">О себе</div><div class="cv-text">Финансовый аналитик с 6-летним опытом в банковском секторе и корпоративных финансах. Специализируюсь на финансовом моделировании, бюджетировании и анализе инвестиционных проектов.</div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Опыт работы</div>
+        <div style="margin-bottom:10px"><div class="cv-job-row"><div class="cv-job-title2">Старший финансовый аналитик</div><div class="cv-job-date2">06.2021 — н.в.</div></div><div class="cv-company">Самрук-Энерго · Астана</div><ul class="cv-bullets"><li>Финансовое моделирование инвестпроектов объёмом 10+ млрд тенге</li><li>Подготовка ежеквартальных отчётов для Совета директоров</li><li>Автоматизация отчётности — экономия 20 ч/мес</li></ul></div>
+        <div><div class="cv-job-row"><div class="cv-job-title2">Аналитик</div><div class="cv-job-date2">07.2018 — 05.2021</div></div><div class="cv-company">Halyk Bank · Астана</div><ul class="cv-bullets"><li>Кредитный анализ корпоративных клиентов</li><li>Оценка финансовых рисков портфеля</li></ul></div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">Навыки</div><div class="tags-row"><span class="cv-tag hi">Excel / Power BI</span><span class="cv-tag hi">Финансовое моделирование</span><span class="cv-tag hi">МСФО</span><span class="cv-tag">1С</span><span class="cv-tag">Python (базово)</span><span class="cv-tag">Английский B1</span></div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Образование</div><div class="cv-text">Назарбаев Университет — Финансы и экономика, бакалавр (2014–2018) · CFA Level I (2022)</div></div>
+    </div>`
+  },
+  design: {
+    name: 'Алия Байжанова — UX/UI дизайнер',
+    meta: 'Алматы · 3 года опыта',
+    html: `<div class="cv-preview">
+      <div class="cv-head-row">
+        <div class="cv-ava" style="background:rgba(212,83,126,0.1);color:#993556">АБ</div>
+        <div>
+          <div class="cv-fullname">Алия Байжанова</div>
+          <div class="cv-role">UX/UI дизайнер · Product designer</div>
+          <div class="cv-contacts-row"><span>📍 Алматы</span><span>✉️ aliya.b@gmail.com</span><span>🔗 behance.net/aliyab</span></div>
+        </div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">О себе</div><div class="cv-text">Product дизайнер с 3-летним опытом в мобильных и веб-приложениях. Создала интерфейсы для 15+ продуктов. Умею превращать сложные user flow в интуитивные и красивые решения.</div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Опыт работы</div>
+        <div style="margin-bottom:10px"><div class="cv-job-row"><div class="cv-job-title2">Middle UX/UI дизайнер</div><div class="cv-job-date2">04.2022 — н.в.</div></div><div class="cv-company">Kaspi.kz · Алматы</div><ul class="cv-bullets"><li>Дизайн новых фич мобильного приложения (18M+ пользователей)</li><li>Проведение UX-исследований и A/B тестов</li><li>Разработка и поддержка Design System</li></ul></div>
+        <div><div class="cv-job-row"><div class="cv-job-title2">Junior дизайнер</div><div class="cv-job-date2">09.2021 — 03.2022</div></div><div class="cv-company">Студия Madeby · Алматы</div><ul class="cv-bullets"><li>Дизайн лендингов и корпоративных сайтов</li><li>Работа с брендбуками клиентов</li></ul></div>
+      </div>
+      <div class="cv-sec"><div class="cv-sec-label">Навыки</div><div class="tags-row"><span class="cv-tag hi">Figma</span><span class="cv-tag hi">Protopie</span><span class="cv-tag hi">UX Research</span><span class="cv-tag">Illustrator</span><span class="cv-tag">After Effects</span><span class="cv-tag">Английский C1</span></div></div>
+      <div class="cv-sec"><div class="cv-sec-label">Образование</div><div class="cv-text">МУИТ — Информационные технологии, бакалавр (2017–2021) · Google UX Design Certificate (2022)</div></div>
+    </div>`
+  }
+};
+
+function showExample(key, btn) {
+  document.querySelectorAll('.ex-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const ex = examples[key];
+  document.getElementById('ex-name').textContent = ex.name;
+  document.getElementById('ex-meta').textContent = ex.meta;
+  document.getElementById('ex-body').innerHTML = ex.html;
+}
+
+function setLang(l, btn) {
+  lang = l;
+  document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function scrollTo(sel) {
+  const el = document.querySelector(sel);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showPanel(state) {
+  document.getElementById('placeholder').classList.add('hidden');
+  document.getElementById('loadingState').classList.add('hidden');
+  document.getElementById('resultContent').classList.add('hidden');
+  if (state === 'loading') document.getElementById('loadingState').classList.remove('hidden');
+  if (state === 'result') document.getElementById('resultContent').classList.remove('hidden');
+  if (state === 'empty') document.getElementById('placeholder').classList.remove('hidden');
+}
+
+async function generate() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const name = document.getElementById('name').value.trim();
+  const position = document.getElementById('position').value.trim();
+  const city = document.getElementById('city').value.trim();
+  const contacts = document.getElementById('contacts').value.trim();
+  const experience = document.getElementById('experience').value.trim();
+  const education = document.getElementById('education').value.trim();
+  const skills = document.getElementById('skills').value.trim();
+  const about = document.getElementById('about').value.trim();
+
+  if (!apiKey) { alert('Введите API ключ Anthropic'); return; }
+  if (!name || !position) { alert('Заполните имя и желаемую должность'); return; }
+
+  document.getElementById('genBtn').disabled = true;
+  showPanel('loading');
+
+  const langText = lang === 'ru'
+    ? 'Напиши резюме на РУССКОМ языке. Используй профессиональный деловой стиль.'
+    : 'Түйіндемені ҚАЗАҚ тілінде жаз. Кәсіби іскери стильді қолдан. Барлық мәтін қазақша болсын.';
+
+  const prompt = `${langText}
+
+Создай профессиональное, живое и убедительное резюме для кандидата на рынке труда Казахстана.
+
+Данные кандидата:
+- Имя: ${name}
+- Желаемая должность: ${position}
+- Город: ${city || 'Алматы'}
+- Контакты: ${contacts || '[укажи поле для заполнения]'}
+- Опыт работы: ${experience || 'не указан'}
+- Образование: ${education || 'не указано'}
+- Навыки: ${skills || 'не указаны'}
+- О себе: ${about || 'не указано'}
+
+Структура резюме:
+═══════════════════════
+${name.toUpperCase()}
+${position}
+${city || 'Алматы'} | ${contacts || 'email | телефон'}
+═══════════════════════
+
+О СЕБЕ
+[3-4 предложения — профессиональное резюме, сильные стороны, что предлагает кандидат]
+
+ОПЫТ РАБОТЫ
+[Каждая позиция: должность · компания · период, затем буллеты с конкретными достижениями]
+
+ОБРАЗОВАНИЕ
+[Учебное заведение, специальность, год]
+
+КЛЮЧЕВЫЕ НАВЫКИ
+[Список через запятую или буллеты]
+
+${about ? 'ДОПОЛНИТЕЛЬНО\n[Из раздела "о себе"]' : ''}
+
+Сделай резюме живым, с конкретными деталями. Если данных мало — напиши убедительный текст на основе должности и навыков. Резюме должно выделяться среди других на hh.kz.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+
+    if (data.error) {
+      alert('Ошибка API: ' + data.error.message);
+      showPanel('empty');
+    } else {
+      const text = data.content.map(b => b.text || '').join('\n');
+      document.getElementById('resultText').textContent = text;
+      showPanel('result');
+    }
+  } catch (e) {
+    alert('Ошибка соединения. Проверьте API ключ и интернет.');
+    showPanel('empty');
+  }
+
+  document.getElementById('genBtn').disabled = false;
+}
+
+function copyResult() {
+  const text = document.getElementById('resultText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy');
+    const orig = btn.textContent;
+    btn.textContent = 'Скопировано!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+function resetForm() { showPanel('empty'); }
+
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+</script>
+</body>
+</html>
